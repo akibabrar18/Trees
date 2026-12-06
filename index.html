@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Trees: root to traversal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0d0c;--fg:#f5ede3;--mu:#8f8578;--card:#1a1612;--bd:#3a2c1d;--ac:#ff9433;--cur:#ff9433;--ok:#3fbf6d;--stk:#2a1f14;--cd:#120f0c;--hl:#3b2a14;--bl:#5b9dff;--rd:#ff6b5e;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:120px}*{box-sizing:border-box}
+body{margin:0;color:var(--fg);font:16px/1.7 Inter,system-ui,sans-serif;font-weight:300;background:radial-gradient(ellipse 70% 40% at 15% 0,rgba(255,148,51,.16),transparent 70%),linear-gradient(rgba(255,148,51,.055) 1px,transparent 1px) 0 0/38px 38px,linear-gradient(90deg,rgba(255,148,51,.055) 1px,transparent 1px) 0 0/38px 38px,var(--bg);background-attachment:fixed}
+h1,h2,h3,.bb{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;letter-spacing:.02em;line-height:1}
+.mo,.chip,.num,.mn,th{font-family:"JetBrains Mono",ui-monospace,monospace}
+.top{position:sticky;top:0;z-index:9;background:rgba(14,13,12,.94);border-bottom:1px solid var(--bd);backdrop-filter:blur(6px)}
+.tr{max-width:900px;margin:auto;display:flex;align-items:center;gap:12px;padding:12px 18px}.logo{font-size:2rem;color:var(--ac);flex:1}.pg{color:var(--mu);font:.85rem "JetBrains Mono",monospace}
+.pill{background:#1a1209;color:var(--fg);border:1px solid var(--bd);border-radius:24px;padding:8px 18px;font:inherit;font-size:.95rem;cursor:pointer}.pill:hover{border-color:var(--ac)}
+nav{max-width:900px;margin:auto;display:flex;gap:6px;overflow-x:auto;padding:0 18px 10px}nav button{font:600 .78rem "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--bd);background:none;color:var(--mu);padding:6px 14px;border-radius:6px;cursor:pointer;white-space:nowrap}
+nav button.on{color:#14100a;background:var(--ac);border-color:var(--ac)}
+main{max-width:900px;margin:auto;padding:0 18px 80px}.sec{display:none}.sec.on{display:block}
+.hero{padding:56px 0 24px}.chip{display:inline-block;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:#ffc04d;border:1px solid #7a5a1f;background:rgba(255,160,40,.07);padding:7px 14px;border-radius:5px;margin:0 8px 10px 0}
+.chip.g{color:var(--ok);border-color:#1f6b3d;background:rgba(63,191,109,.07)}.chip.b{color:var(--bl);border-color:#2b4b82;background:rgba(91,157,255,.07)}.chip.r{color:var(--rd);border-color:#7a2f2a;background:rgba(255,107,94,.07)}
+h1{font-size:clamp(4rem,17vw,7.4rem);margin:26px 0 22px}h1 span{color:var(--ac);display:block;font-size:.62em;margin-top:.12em;overflow-wrap:anywhere}.lead{font-size:1.25rem;color:#c9bcad;max-width:640px}.lead b{color:var(--ac);font-weight:600}
+.ac{border:1px solid var(--bd);border-radius:18px;background:rgba(26,18,10,.82);margin:16px 0;overflow:hidden}
+.ah{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;width:100%;padding:20px 18px;cursor:pointer}.ah:focus-visible{outline:2px solid var(--ac);outline-offset:-3px}
+.num{color:var(--ac);border:1px solid #7a4a1a;background:#2a1a0a;border-radius:6px;padding:4px 10px;font-size:.9rem}.tt{flex:1;font:1.7rem "Bebas Neue",Impact,sans-serif;letter-spacing:.02em}.mn{color:var(--mu);font-size:.85rem}.cr{color:var(--ac);transition:transform .2s}
+.ac.on .cr{transform:rotate(180deg)}.ab{display:none;padding:6px 18px 22px;background:rgba(10,8,6,.55);border-top:1px solid var(--bd)}.ac.on .ab{display:block}
+.ab h3{font-size:1.5rem;color:var(--ac);margin:1.3em 0 .4em}.ab p{margin:.5em 0}.ab b{font-weight:600}
+table{border-collapse:collapse;width:100%;margin:.7em 0;font-size:.9rem}th,td{border:1px solid var(--bd);padding:6px 9px;text-align:left;vertical-align:top}th{background:#241a0e;color:var(--ac);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase}.tw{overflow-x:auto}
+.f{background:rgba(255,148,51,.08);border:1px solid #7a4a1a;border-left:4px solid var(--ac);border-radius:10px;padding:10px 14px;margin:.8em 0;text-align:center;font-size:1.02rem}
+pre{font:.78rem/1.5 "JetBrains Mono",monospace;margin:0}pre.cd{background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;overflow-x:auto;margin:.6em 0;color:#e9dccb}
+.fr{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:.8em 0}figure{margin:0;text-align:center}figcaption{font-size:.78rem;color:var(--mu);margin-top:4px}.dg{max-width:100%;height:auto}.dgw{overflow-x:auto;text-align:center}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:rgba(26,18,10,.85);border:1px solid var(--bd);padding:10px 12px;border-radius:12px;margin:10px 0}
+input,select,button.b{font:inherit;font-size:.9rem;color:var(--fg);background:#120d08;border:1px solid var(--bd);border-radius:8px;padding:6px 10px}input.w{flex:1;min-width:200px}input.n{width:70px}button.b{cursor:pointer}button.b:hover{border-color:var(--ac)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:1px}input[type=range]{accent-color:var(--ac)}
+.lab{display:grid;grid-template-columns:minmax(250px,5fr) 7fr;gap:14px}@media(max-width:800px){.lab{grid-template-columns:1fr}}
+pre.code{margin:0;background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:8px 0;overflow-x:auto}pre.code div{padding:0 10px;white-space:pre}pre.code div.on{background:var(--hl);box-shadow:inset 3px 0 var(--ac)}
+.msg{min-height:3.4em;margin:8px 0;padding:8px 12px;border-left:4px solid var(--ac);background:rgba(255,148,51,.07);border-radius:0 8px 8px 0}.note{font-size:.9rem;color:#c9bcad;border:1px dashed var(--bd);border-radius:10px;padding:8px 12px;margin-top:10px}
+.vp{background:rgba(18,13,8,.85);border:1px solid var(--bd);border-radius:12px;overflow-x:auto}svg text{font:600 13px "JetBrains Mono",monospace;fill:var(--fg);text-anchor:middle}
+.nd circle{fill:#1a1209;stroke:#d9b58a;stroke-width:1.5}.nd.cur circle{fill:var(--cur)}.nd.cur text{fill:#14100a}.nd.dn circle{fill:var(--ok);stroke:var(--ok)}.nd.dn text{fill:#06150c}.nd.sk circle{fill:var(--stk);stroke:var(--ac)}
+.hid{opacity:.12}svg line{stroke:#8f7a63;stroke-width:1.3}
+.row{display:flex;gap:18px;align-items:flex-end;margin:10px 0;flex-wrap:wrap}.bk{display:flex;flex-direction:column-reverse;border:2px solid var(--ac);border-top:0;border-radius:0 0 14px 14px;min-width:110px;min-height:54px;padding:3px;gap:3px}
+.bk i{font-style:normal;background:var(--cur);color:#14100a;text-align:center;font:600 .85rem "JetBrains Mono",monospace;border-radius:4px;padding:2px 8px}.bk em{color:var(--mu);text-align:center;font-size:.8rem;padding:12px 0}
+.q,.ar{display:flex;flex-wrap:wrap}.q div,.ar div{width:46px;text-align:center;font-size:.7rem;color:var(--mu)}.q b,.ar b{display:block;height:34px;line-height:34px;border:1.5px solid var(--ac);margin-left:-1.5px;color:var(--fg);font-size:.9rem;background:var(--stk)}.q b.d{opacity:.35;background:none}.ar b{margin:0 -1px -1px 0}
+.out{font:600 1.05rem "JetBrains Mono",monospace;color:var(--ok)}.mu,small{color:var(--mu)}.res td:first-child{color:var(--mu)}
+.dr{display:none;position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.7)}.dr.on{display:block}.dp{max-width:420px;margin:70px auto;background:#17110a;border:1px solid var(--bd);border-radius:16px;padding:16px;max-height:80vh;overflow:auto}.dp button{all:unset;display:block;padding:9px 6px;cursor:pointer;width:100%;border-bottom:1px solid var(--bd)}.dp button:hover{color:var(--ac)}.dp .num{margin-right:10px}
+</style></head><body>
+<div class="top"><div class="tr"><div class="logo bb">TREES</div><div class="pg" id="pg">0 / 16</div><button class="pill" id="ag">📋 Agenda</button></div><nav id="nav"></nav></div>
+<div class="dr" id="dr"><div class="dp" id="dp"></div></div>
+<main>
+<section class="sec" id="s-learn">
+<div class="hero"><span class="chip"><span style="color:var(--ac)">●</span>&nbsp; Data structures · complete notes</span>
+<h1>TREES<span>FROM ROOT TO TRAVERSAL</span></h1>
+<p class="lead">Every file system, menu and database index is a tree. Learn the terms, the formulas and the code, then <b>watch every algorithm run step by step</b> in the Tracing tab.</p>
+<div style="margin-top:26px"><span class="chip">16 sections</span><span class="chip">Formulas + diagrams</span><span class="chip g">Live tracing</span><span class="chip b">C + C++ code</span><span class="chip r">Exam ready</span></div></div>
+<div id="acs"></div></section>
+<section class="sec" id="s-trace"><div class="hero" style="padding-top:36px"><span class="chip g">Tracing</span><h1 style="font-size:clamp(3rem,12vw,5rem);margin:16px 0 8px">TRACING<span>STEP BY STEP</span></h1><p class="lead" style="font-size:1.05rem">Pick an algorithm. It loads the example tree used in the notes; edit the numbers to try your own (−1 means no child).</p></div>
+<div class="bar"><select id="alg" aria-label="Algorithm"></select><input class="w" id="inp" aria-label="Creation input"><button class="b" id="go">Build tree</button></div>
+<div class="bar"><button class="b" id="f0">⏮</button><button class="b" id="pv">◀ Back</button><button class="b" id="nx">Next ▶</button><button class="b" id="fe">⏭</button><button class="b" id="pl">Auto-play</button><input type="range" id="sl" min="0" value="0" style="flex:1;min-width:120px"><span id="ct" class="mu"></span></div>
+<div class="lab"><div><pre class="code" id="code"></pre></div><div><div class="vp" id="tree"></div><div class="msg" id="msg"></div><div class="row" id="ds"></div><div>Output: <span class="out" id="out"></span></div></div></div><div class="note" id="note"></div></section>
+<section class="sec" id="s-lab"><div class="hero" style="padding-top:36px"><h1 style="font-size:4rem">TREE LAB</h1></div><p class="mu">Statistics and array storage for the tree on the Tracing tab.</p><div id="lab"></div></section>
+<section class="sec" id="s-calc"><div class="hero" style="padding-top:36px"><h1 style="font-size:4rem">CALCULATORS</h1></div>
+<div class="bar"><label>n nodes <input class="n" id="cn" type="number" min="1" max="30" value="5"></label><label>height h <input class="n" id="ch" type="number" min="0" max="20" value="3"></label><label>degree m <input class="n" id="cm" type="number" min="2" max="9" value="3"></label></div>
+<div class="tw"><table class="res" id="cres"></table></div></section>
+</main>
+<script>
+
+const $=s=>document.querySelector(s);let T,steps=[],si=0,tm=null;
+const TABS=[["learn","Learn"],["trace","Tracing"],["lab","Tree lab"],["calc","Calculators"]];
+const nav=$("#nav");TABS.forEach(([k,n])=>{const b=document.createElement("button");b.textContent=n;b.dataset.k=k;b.onclick=()=>show(k);nav.append(b)});
+function show(k){document.querySelectorAll(".sec").forEach(s=>s.classList.toggle("on",s.id=="s-"+k));nav.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.k==k));if(k=="lab")lab();if(k=="calc")calc()}
+const CODE={
+cre:["root = new Node(x); enqueue(q, root);","while(!isEmpty(q)){","  p = dequeue(q);","  read x; if(x != -1){ t = new Node(x); p->lchild = t; enqueue(q, t); }","  read x; if(x != -1){ t = new Node(x); p->rchild = t; enqueue(q, t); }","}"],
+ipre:["while(p != NULL || !isEmpty(st)){","  if(p != NULL){","    printf(\"%d \", p->data);","    push(st, p);","    p = p->lchild;","  } else {","    p = pop(st);","    p = p->rchild;","  }","}"],
+iin:["while(p != NULL || !isEmpty(st)){","  if(p != NULL){","    push(st, p);","    p = p->lchild;","  } else {","    p = pop(st);","    printf(\"%d \", p->data);","    p = p->rchild;","  }","}"],
+lvl:["printf(root->data); enqueue(q, root);","while(!isEmpty(q)){","  p = dequeue(q);","  if(p->lchild){ printf(p->lchild->data); enqueue(q, p->lchild); }","  if(p->rchild){ printf(p->rchild->data); enqueue(q, p->rchild); }","}"]};
+const ORD={rpre:["P","L","R"],rin:["L","P","R"],rpost:["L","R","P"]},NM={rpre:"Preorder",rin:"Inorder",rpost:"Postorder"};
+for(const k in ORD){CODE[k]=["void "+NM[k]+"(Node *p){","  if(p){"].concat(ORD[k].map(c=>c=="P"?"    printf(\"%d \", p->data);":"    "+NM[k]+"(p->"+(c=="L"?"lchild":"rchild")+");"),["  }","}"])}
+const ALGS=[["cre","Create tree with a queue"],["rpre","Pre-order (recursive)"],["rin","In-order (recursive)"],["rpost","Post-order (recursive)"],["ipre","Pre-order (iterative, stack)"],["iin","In-order (iterative, stack)"],["lvl","Level-order (queue)"]];
+ALGS.forEach(([k,n])=>{const o=document.createElement("option");o.value=k;o.textContent=n;$("#alg").append(o)});
+function build(vals){const nodes=[],cs=[];let i=0;const rd=()=>i<vals.length?vals[i++]:-1;
+ const mk=v=>{const n={v,l:null,r:null,id:nodes.length};nodes.push(n);return n};
+ const x=rd();if(x==-1)return null;const root=mk(x),qa=[root.id],vis=[root.id];let f=0;
+ const S=(line,msg,p)=>cs.push({line,msg,p,vis:vis.slice(),qa:qa.slice(),f,out:[],stack:null});
+ S(0,"Create root "+x+" and enqueue it.",root.id);
+ while(f<qa.length){const p=nodes[qa[f++]];S(2,"Dequeue "+p.v+". It is the node whose children we read next.",p.id);
+  for(const s of["l","r"]){const v=rd(),side=s=="l"?"left":"right";
+   if(v==-1)S(s=="l"?3:4,"Read −1 for the "+side+" child of "+p.v+": no child, nothing created.",p.id);
+   else{const t=mk(v);p[s]=t;vis.push(t.id);qa.push(t.id);S(s=="l"?3:4,"Read "+v+": create a node, link it as the "+side+" child of "+p.v+", enqueue it.",p.id)}}}
+ S(5,"Queue is empty: the tree is complete.",null);
+ let c=0,md=0;const pos={};(function go(n,d){if(!n)return;go(n.l,d+1);pos[n.id]={x:c++,d};md=Math.max(md,d);go(n.r,d+1)})(root,0);
+ return{nodes,root,cs,pos,cnt:c,md}}
+function gen(alg){const out=[],st=[],R=T.root,nodes=T.nodes,L=[];
+ const S=(line,msg,p,extra)=>L.push(Object.assign({line,msg,p,vis:null,out:out.slice(),stack:st.slice(),qa:null},extra||{}));
+ const v=n=>n?n.v:"NULL";
+ if(alg=="cre")return T.cs;
+ if(alg[0]=="r"){const ord=ORD[alg],nm=NM[alg];
+  (function rec(n){st.push(n?n.id:-1);S(0,"Call "+nm+"("+v(n)+"). A new activation record is pushed on the stack.",n&&n.id);
+   if(!n){S(1,"p is NULL, so nothing happens. Return and pop the record.",null);st.pop();return}
+   S(1,"p = "+n.v+" is not NULL, so run the three steps.",n.id);
+   for(const k of ord){const ln=2+ord.indexOf(k);
+    if(k=="P"){out.push(n.id);S(ln,"Print "+n.v+".",n.id)}
+    else{const c=k=="L"?n.l:n.r;S(ln,"Go to the "+(k=="L"?"left":"right")+" child of "+n.v+": "+v(c)+".",n.id);rec(c);S(ln,"Back at "+n.v+".",n.id)}}
+   st.pop()})(R);S(1,"All calls returned. Total calls = 2n + 1 = "+(2*nodes.length+1)+".",null);return L}
+ if(alg=="ipre"||alg=="iin"){const io=alg=="iin",m=io?{pu:2,lf:3,pp:5,pr:6,rt:7}:{pr:2,pu:3,lf:4,pp:6,rt:7};let p=R;
+  while(p||st.length){S(0,"p = "+v(p)+", stack is "+(st.length?"not empty":"empty")+": keep looping.",p&&p.id);
+   if(p){S(1,"p is not NULL.",p.id);if(!io){out.push(p.id);S(m.pr,"Print "+p.v+" before going left.",p.id)}
+    st.push(p.id);S(m.pu,"Push "+p.v+" so we can return to it.",p.id);const q=p.l;S(m.lf,"p = left child = "+v(q)+".",q&&q.id);p=q}
+   else{S(5-(io?1:0),"p is NULL: we reached the end of a branch.",null);p=nodes[st.pop()];S(m.pp,"Pop "+p.v+" from the stack.",p.id);
+    if(io){out.push(p.id);S(m.pr,"Print "+p.v+" after its left side is done.",p.id)}
+    const q=p.r;S(m.rt,"p = right child = "+v(q)+".",q&&q.id);p=q}}
+  S(0,"p is NULL and the stack is empty: stop.",null);return L}
+ const qa=[R.id];let f=0;out.push(R.id);const Q=(line,msg,p)=>S(line,msg,p,{qa:qa.slice(),f});
+ Q(0,"Print the root "+R.v+" and enqueue it.",R.id);
+ while(f<qa.length){Q(1,"Queue is not empty: continue.",null);const p=nodes[qa[f++]];Q(2,"Dequeue "+p.v+".",p.id);
+  if(p.l){out.push(p.l.id);qa.push(p.l.id);Q(3,"Left child exists: print "+p.l.v+" and enqueue it.",p.id)}
+  if(p.r){out.push(p.r.id);qa.push(p.r.id);Q(4,"Right child exists: print "+p.r.v+" and enqueue it.",p.id)}}
+ Q(1,"Queue is empty: stop.",null);return L}
+function setup(){const vals=$("#inp").value.split(/[\s,]+/).filter(s=>s!=="").map(Number).filter(x=>!isNaN(x));
+ T=build(vals);if(!T){$("#msg").textContent="Enter a root value first (a number other than −1).";return}
+ steps=gen($("#alg").value);si=0;$("#sl").max=steps.length-1;
+ $("#code").innerHTML=CODE[$("#alg").value].map((l,i)=>"<div id=cl"+i+">"+l.replace(/</g,"&lt;").replace(/>/g,"&gt;")+"</div>").join("");draw()}
+function draw(){const s=steps[si],a=$("#alg").value;$("#ct").textContent="Step "+(si+1)+" of "+steps.length;$("#sl").value=si;
+ document.querySelectorAll("#code div").forEach((d,i)=>d.classList.toggle("on",i==s.line));$("#msg").textContent=s.msg;
+ const vis=s.vis?new Set(s.vis):null,done=new Set(s.out),sk=new Set(s.stack||[]),X=42,Y=56,w=T.cnt*X+24,h=(T.md+1)*Y+16;
+ const P=n=>[X*T.pos[n.id].x+X/2+12,T.pos[n.id].d*Y+26];let e="",nd="";
+ T.nodes.forEach(n=>{const[x,y]=P(n),sh=!vis||vis.has(n.id);[n.l,n.r].forEach(c=>{if(c){const[x2,y2]=P(c);e+="<line class='"+((!vis||(vis.has(n.id)&&vis.has(c.id)))?"":"hid")+"' x1="+x+" y1="+y+" x2="+x2+" y2="+y2+" />"}});
+  nd+="<g class='nd "+(sh?"":"hid ")+(n.id===s.p?"cur ":done.has(n.id)?"dn ":sk.has(n.id)?"sk":"")+"'><circle cx="+x+" cy="+y+" r=15 /><text x="+x+" y="+(y+4.5)+">"+n.v+"</text></g>"});
+ $("#tree").innerHTML="<svg width="+w+" height="+h+" role='img' aria-label='Binary tree'>"+e+nd+"</svg>";
+ const nv=id=>typeof id=="string"?id:id<0?"NULL":T.nodes[id].v;let ds="";
+ if(s.qa){const q=s.qa;ds="<div><b>Queue</b> <small>(grey = dequeued)</small><div class=q>"+q.map((id,i)=>"<div>"+i+"<b class='"+(i<s.f?"d":"")+"'>"+nv(id)+"</b>"+(i==s.f?"front":"")+(i==q.length-1?(i==s.f?"/":"")+"rear":"")+"</div>").join("")+"</div></div>"}
+ else{ds="<div><b>"+(a[0]=="r"?"System call stack":"Stack")+"</b><div class=bk>"+(s.stack.length?s.stack.map(id=>"<i>"+(a[0]=="r"?(NM[a]+"("+(id<0?"NULL":nv(id))+")"):nv(id))+"</i>").join(""):"<em>empty</em>")+"</div></div>";if(a[0]=="r")ds=ds.replace("width:96px","");}
+ $("#ds").innerHTML=ds;$("#out").textContent=s.out.map(id=>T.nodes[id].v).join(" ")}
+function go(n){si=Math.max(0,Math.min(steps.length-1,n));draw()}
+function stop(){clearInterval(tm);tm=null;$("#pl").textContent="Auto-play"}
+$("#nx").onclick=()=>go(si+1);$("#pv").onclick=()=>go(si-1);$("#f0").onclick=()=>go(0);$("#fe").onclick=()=>go(steps.length-1);$("#sl").oninput=e=>go(+e.target.value);
+$("#pl").onclick=()=>{if(tm)return stop();$("#pl").textContent="Pause";if(si>=steps.length-1)go(0);tm=setInterval(()=>{if(si>=steps.length-1)stop();else go(si+1)},800)};
+$("#go").onclick=()=>{stop();setup()};$("#alg").onchange=()=>{stop();setup()};
+function lab(){if(!T){$("#lab").textContent="Build a tree on the Dry run tab first.";return}
+ const ns=T.nodes,n=ns.length,d=[0,0,0];ns.forEach(a=>d[(a.l?1:0)+(a.r?1:0)]++);const h=T.md,arr=[];let mx=1;
+ (function f(a,i){if(!a)return;arr[i]=a.v;mx=Math.max(mx,i);f(a.l,2*i);f(a.r,2*i+1)})(T.root,1);
+ const strict=d[1]==0,comp=mx==n,full=n==Math.pow(2,h+1)-1,yn=b=>b?"yes":"no",shown=Math.min(mx,31);let cells="";
+ for(let i=1;i<=shown;i++)cells+="<div>"+i+"<b>"+(arr[i]===undefined?"&nbsp;":arr[i])+"</b></div>";
+ $("#lab").innerHTML="<div class=tw><table class=res><tr><td>Nodes n</td><td>"+n+" (edges "+(n-1)+", NULL pointers "+(n+1)+")</td></tr><tr><td>Height (edges) / levels</td><td>"+h+" / "+(h+1)+"</td></tr><tr><td>Leaves n₀, degree 1 n₁, degree 2 n₂</td><td>"+d[0]+", "+d[1]+", "+d[2]+"</td></tr><tr><td>Check n₀ = n₂ + 1</td><td>"+d[0]+" = "+d[2]+" + 1 → "+yn(d[0]==d[2]+1)+"</td></tr><tr><td>Strict / complete / full</td><td>"+yn(strict)+" / "+yn(comp)+" / "+yn(full)+"</td></tr><tr><td>Possible height for n nodes</td><td>min "+Math.ceil(Math.log2(n+1)-1)+", max "+(n-1)+"</td></tr></table></div><h3>Array representation (index from 1)</h3><div class=ar>"+cells+"</div><p class=mu>Node at i: left 2i, right 2i+1, parent ⌊i/2⌋."+(mx>31?" Only the first 31 slots are shown; this tree needs "+mx+".":"")+" "+(comp?"No gaps: the tree is complete.":"Gaps appear, so it is not complete.")+"</p>"}
+function calc(){const n=+$("#cn").value,h=+$("#ch").value,m=+$("#cm").value;let c=1n;const N=BigInt(n);
+ for(let i=1n;i<=N;i++)c=c*(N+i)/i;const cat=c/(N+1n);let fa=1n;for(let i=2n;i<=N;i++)fa*=i;
+ const R=[["Binary tree shapes with "+n+" nodes (Catalan)",cat],["Labeled binary trees ("+n+"!·T)",cat*fa],["Trees of maximum height",2n**(N-1n)],
+ ["Binary, height "+h+": nodes","min "+(h+1)+", max "+(2**(h+1)-1)],["Binary, "+n+" nodes: height","min "+Math.ceil(Math.log2(n+1)-1)+", max "+(n-1)],
+ ["Strict binary, height "+h+": nodes","min "+(2*h+1)+", max "+(2**(h+1)-1)],["Strict binary, "+n+" nodes: max height",(n-1)/2],
+ ["Strict "+m+"-ary, height "+h+": nodes","min "+(m*h+1)+", max "+((Math.pow(m,h+1)-1)/(m-1))],["Strict "+m+"-ary, "+n+" nodes: height","min "+Math.ceil(Math.log(n*(m-1)+1)/Math.log(m)-1)+", max "+((n-1)/m)],
+ ["Strict "+m+"-ary: leaves for "+n+" internal nodes",(m-1)*n+1]];
+ $("#cres").innerHTML=R.map(r=>"<tr><td>"+r[0]+"</td><td><b>"+r[1]+"</b></td></tr>").join("")}
+["#cn","#ch","#cm"].forEach(s=>$(s).oninput=calc);
+
+
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const cb=s=>"<pre class=cd>"+esc(s)+"</pre>",fx=t=>"<div class=f>"+t+"</div>",fg=(s,c)=>"<figure>"+s+"<figcaption>"+c+"</figcaption></figure>";
+const tb=(h,r)=>"<div class=tw><table><tr>"+h.map(x=>"<th>"+x+"</th>").join("")+"</tr>"+r.map(a=>"<tr>"+a.map(x=>"<td>"+x+"</td>").join("")+"</tr>").join("")+"</table></div>";
+let c_=0,md_=0;
+function lay(n,d,b){if(!n)return null;const k=n.slice(1),o={l:n[0],d,k:[]};
+ if(b){o.k=[lay(k[0],d+1,1)];o.x=c_++;o.k.push(lay(k[1],d+1,1))}else{o.k=k.map(z=>lay(z,d+1));o.x=o.k.length?(o.k[0].x+o.k[o.k.length-1].x)/2:c_++}
+ md_=Math.max(md_,d);return o}
+function sv(t,b,r){r=r||11;c_=0;md_=0;const o=lay(t,0,b),X=r*3.2,Y=r*3.6;let e="",n="";const px=a=>a.x*X+r*2,py=a=>a.d*Y+r*1.6;
+ (function g(a){a.k.forEach(z=>{if(z){e+="<line x1="+px(a)+" y1="+py(a)+" x2="+px(z)+" y2="+py(z)+" />";g(z)}});n+="<g class=nd><circle cx="+px(a)+" cy="+py(a)+" r="+r+" /><text x="+px(a)+" y="+(py(a)+4)+" style='font-size:"+r*.95+"px'>"+a.l+"</text></g>"})(o);
+ const w=(c_-1)*X+r*4,h=md_*Y+r*3.2;return "<svg class=dg viewBox='0 0 "+w+" "+h+"' width="+w+" height="+h+">"+e+n+"</svg>"}
+const shp=n=>n?[].concat(...[...Array(n).keys()].map(k=>{const o=[];for(const L of shp(k))for(const R of shp(n-1-k))o.push(["",L,R]);return o})):[null];
+const GT=["A",["B",["E"],["F",["J",["M"]],["K"]]],["C"],["D",["G"],["H",["L",["N"],["O"]]],["I"]]],B7=["A",["B",["D"],["E"]],["C",["F"],["G"]]];
+const FT=["4",["7",null,["9",["6"],["3"]]],["2",["5",null,["8"]],["1"]]];
+const arr=(a)=>"<div class=ar>"+a.map((x,i)=>"<div>"+(i+1)+"<b>"+x+"</b></div>").join("")+"</div>";
+const tabs=(a)=>"<div class=fr>"+a.join("")+"</div>";
+CODE.ipost=["while(p != NULL || !isEmpty(st)){","  if(p != NULL){","    push(st, p);","    p = p->lchild;","  } else {","    temp = pop(st);","    if(temp > 0){","      push(st, -temp);","      p = temp->rchild;","    } else {","      printf(\"%d \", -temp->data);","      p = NULL;","    }","  }","}"];
+const SECS=[
+["🌳","Terminology","5 min",fx("n nodes always have <b>n − 1</b> edges")+"<p>A tree is nodes plus edges. One node is the <b>root</b>; the remaining nodes split into disjoint subsets, each of which is itself a tree (a <b>subtree</b>).</p><div class=dgw>"+fg(sv(GT,0,11),"General tree. A has degree 3, F has degree 2, J has degree 1, leaves have degree 0.")+"</div>"+tb(["Term","Meaning (example)"],[["Parent / child","Directly connected by one edge: D is parent of G, H, I"],["Siblings","Children of one parent: G, H, I"],["Descendants","Everything below: B → E, F, J, K, M"],["Ancestors","Path up to the root: N → L, H, D, A"],["Degree of node","Number of direct children: deg(D) = 3"],["Degree of tree","Maximum degree, decided in advance (here at least 3)"],["Leaf / internal","Degree 0 / degree above 0. Leaves: E M K G C N O I"],["Level","Counts nodes, starts at <b>1</b>"],["Height","Counts edges, starts at <b>0</b>. Level = height + 1"],["Forest","Collection of trees. Remove A and B, C, D become a forest; add a new root to make it a tree"]])],
+["🌿","Binary tree basics","4 min","<p>A <b>binary tree</b> has degree 2: every node has 0, 1 or 2 children, named <b>left</b> and <b>right</b>. More than two children means it is not binary.</p>"+tabs([fg(sv(["",["",["",["",["",["",null]]]]]],1,0),"")].slice(0,0))+tabs([fg(sv(["",[""],[""]],1,9),"binary"),fg(sv(["",["",[""]]],1,9),"left skewed"),fg(sv(["",null,["",null,[""]]],1,9),"right skewed"),fg(sv(["",[""],[""],[""]],0,9),"NOT binary (3 children)")])],
+["🔢","Counting trees","8 min","<p>For unlabeled nodes only the <b>shape</b> counts. n = 3 gives 5 shapes:</p>"+tabs(shp(3).map(t=>sv(t,1,6)))+"<p>n = 4 gives <b>14</b> shapes (7 plus their mirror images):</p>"+tabs(shp(4).map(t=>sv(t,1,4.5)))+fx("Catalan: T(n) = 2nCn / (n + 1) = Σ T(i−1)·T(n−i), i = 1..n")+tb(["n","0","1","2","3","4","5","6"],[["T(n)","1","1","2","5","14","42","132"]])+"<p>T(5) = 10C5/6 = 252/6 = 42. T(6) = T0·T5 + T1·T4 + T2·T3 + T3·T2 + T4·T1 + T5·T0 = 42+14+10+10+14+42 = 132, and 12C6/7 = 924/7 = 132.</p>"+fx("<b>Labeled nodes:</b> [2nCn/(n+1)] · n! (shapes × label fillings)")+"<p>Trees of maximum height (a chain): n = 3 → 4, n = 4 → 8, n = 5 → 16, so <b>2<sup>n−1</sup></b>.</p>"],
+["📏","Height vs nodes","7 min","<p>Binary tree of height h. Minimum: one node per level. Maximum: 1 + 2 + 2² + … + 2<sup>h</sup>, a GP with a = 1, r = 2, sum = (a·r<sup>k+1</sup> − 1)/(r − 1).</p>"+fx("nodes: min <b>h + 1</b>, max <b>2<sup>h+1</sup> − 1</b>")+tb(["h","1","2","3"],[["min","2","3","4"],["max","3","7","15"]])+"<p>Invert them: n + 1 = 2<sup>h+1</sup> gives h = log₂(n+1) − 1; the chain gives h = n − 1. Check: 15 nodes → log₂16 − 1 = 3.</p>"+fx("height: min <b>log₂(n+1) − 1</b>, max <b>n − 1</b>. The height ranges from log n to n.")+tb(["n","3","7","15"],[["min h","1","2","3"],["max h","2","6","14"]])],
+["⚖️","Internal vs external","3 min","<p>Count nodes by degree (n₂ degree 2, n₁ degree 1, n₀ leaves): examples (2,2,3), (3,5,4), (1,4,2). Degree 1 never matters.</p>"+fx("<b>n₀ = n₂ + 1</b> in every binary tree")+"<div class=dgw>"+fg(sv(["A",["B",["D"],["E",null,["G"]]],["C",["F"]]],1,11),"n₂ = A, B; n₁ = E, C; leaves D, G, F: 3 = 2 + 1")+"</div>"],
+["🎯","Strict binary tree","6 min","<p>Every node has <b>0 or exactly 2 children</b> (also called proper). No node has one child.</p>"+tabs([fg(sv(["A",["B"],["C",["D"],["E"]]],1,9),"strict"),fg(sv(B7,1,9),"strict"),fg(sv(["A",["B",["D"],null],["C"]],1,9),"not strict")])+tb(["h","2","3","4"],[["min nodes","5","7","9"],["max nodes","7","15","31"]])+fx("nodes: min <b>2h + 1</b>, max 2<sup>h+1</sup> − 1<br>height: min log₂(n+1) − 1, max <b>(n − 1)/2</b><br><b>e = i + 1</b> (leaves = internal nodes + 1: 2→3, 3→4, 4→5, 5→6)")],
+["🔱","m-ary trees","6 min","<p>An <b>m-ary tree</b> has degree m: each node may have 0 to m children. The degree is decided in advance, so a 3-ary tree may look binary. A node with 5 children cannot be in a 4-ary tree. A <b>strict m-ary</b> tree has 0 or exactly m children per node.</p>"+tabs([fg(sv(["A",["B"],["C"],["D"]],0,9),"strict 3-ary"),fg(sv(["A",["B",["E"],["F"],["G"]],["C"],["D"]],0,9),"strict 3-ary"),fg(sv(["A",["B",["E"],["F"]],["C"],["D"]],0,9),"not strict")])+fx("nodes: min <b>m·h + 1</b>, max <b>(m<sup>h+1</sup> − 1)/(m − 1)</b> (GP with r = m)<br>height: max <b>(n−1)/m</b>, min <b>log<sub>m</sub>(n(m−1)+1) − 1</b><br>leaves: <b>e = (m − 1)·i + 1</b> (m = 3: i = 2,4,3,13 → e = 5,9,7,27)")],
+["🗄️","Representation","7 min","<h3>Array (index from 1)</h3><p>Fill level by level. The index keeps the relationship.</p><div class=dgw>"+sv(B7,1,12)+"</div>"+arr(["A","B","C","D","E","F","G"])+fx("element at i: left <b>2i</b>, right <b>2i + 1</b>, parent <b>⌊i/2⌋</b>")+"<h3>Linked</h3><p>Self-referential node, built in the heap. Called linked representation, not a list, because a tree is non-linear.</p>"+cb("struct node {\n    struct node *lchild;\n    int data;\n    struct node *rchild;\n};")+fx("n nodes have <b>n + 1</b> NULL pointers (7 nodes → 8 NULLs)")],
+["🧱","Full, complete, strict","6 min","<p><b>Full:</b> height h with the maximum 2<sup>h+1</sup> − 1 nodes. <b>Complete:</b> stored in an array level by level, no blank spaces between first and last element; equivalently full up to height h − 1 and the last level filled left to right. Arrays cannot hold gaps, so complete trees suit arrays. Every full tree is complete; a complete tree need not be full.</p>"+tb(["Tree","Array","Strict","Complete"],[["A(B, C(D, E))","A B C _ _ D E","yes","no"],["A(B(D, E), C)","A B C D E","yes","yes"],["A(B(D, –), C)","A B C D","no","yes"],["A(B(–, D), C)","A B C _ D","no","no"]])+"<p>Some authors call strict trees “complete”; then array-complete is “almost complete”. Here strict means 0 or 2 children, complete means no gaps.</p>"],
+["🧭","Traversals","10 min",tb(["Name","Order"],[["Pre-order","Root, left, right"],["In-order","Left, root, right"],["Post-order","Left, right, root"],["Level-order","Level by level"]])+"<div class=dgw>"+sv(B7,1,12)+"</div>"+tb(["Traversal","Block B D E","Block C F G","Result"],[["Pre","B D E","C F G","A B D E C F G"],["In","D B E","F C G","D B E A F C G"],["Post","D E B","F G C","D E B F G C A"],["Level","","","A B C D E F G"]])+"<h3>Quick methods</h3><p><b>Line below:</b> connect the left (pre), bottom (in) or right (post) side of every node to a line under the tree, then read left to right. <b>Boundary walk:</b> walk round the tree and write a node when you cross its mark. <b>Finger:</b> same idea with a finger.</p>"+fx("First of pre-order = last of post-order = root")+"<h3>Recursive code</h3>"+cb(CODE.rpre.join("\n")+"\n\n"+CODE.rin.join("\n")+"\n\n"+CODE.rpost.join("\n"))+fx("calls = n + (n+1) = <b>2n + 1</b> · time O(n) · stack depth <b>height + 2</b> = O(h)")+"<p>Open <b>Tracing</b> to watch each one (output 8 3 4 9 5 7 2, 4 3 9 8 7 5 2, 4 9 3 7 2 5 8).</p>"],
+["📚","Iterative traversals","9 min","<p>Recursion becomes a loop only with your own <b>stack of node addresses</b>. Loop while p ≠ NULL or the stack is not empty.</p><p><b>Pre-order:</b> if p, print, push, go left; else pop and go right. <b>In-order:</b> same, but print when popping. <b>Post-order:</b> push every address twice, positive first, negative second; a positive pop pushes the negative and goes right, a negative pop prints.</p>"+cb(CODE.ipre.join("\n")+"\n\n"+CODE.iin.join("\n")+"\n\n"+CODE.ipost.join("\n"))+fx("time O(n) · stack size depends on the height")],
+["🚶","Level order","4 min","<p>Visit level by level using a <b>queue</b> of addresses: print and enqueue the root; then repeatedly dequeue p, and print and enqueue its left and right children when they exist.</p>"+cb(CODE.lvl.join("\n"))],
+["🏗️","Creating a tree","8 min","<p>Build level by level with a queue. The user types a value for every child slot, <b>−1 means no child</b>. Input 10 | 20 30 | 40 50 | −1 −1 | −1 −1 | 60 −1 | −1 −1 builds the tree in Tracing.</p>"+cb(CODE.cre.join("\n"))+"<p><b>C++:</b> a Node class (lchild, data, rchild); the Queue class stores Node pointers with inline isEmpty (front == rear); the Tree class keeps root private and each recursive traversal gets a no-argument wrapper that calls it with root. Fix the name clash by calling the tree function CreateTree, and make Height return int.</p>"],
+["🧩","Tree from traversals","7 min","<p>One traversal alone fits Catalan-many trees (pre-order A B C fits all 5 trees of 3 nodes). Pre + post is still not enough. <b>In-order plus pre-order (or post-order) gives a unique tree.</b></p><p>Pre: 4 7 9 6 3 2 5 8 1, In: 7 6 9 3 4 5 8 2 1. Scan pre-order, search each element in the in-order lists and split.</p>"+tb(["Pre element","Action"],[["4","split [7 6 9 3 4 5 8 2 1]: left [7 6 9 3], right [5 8 2 1]"],["7","left none, right [6 9 3]"],["9","left 6, right 3"],["6, 3","single elements, nothing to do"],["2","left [5 8], right 1"],["5","right child 8"],["8, 1","done"]])+"<div class=dgw>"+sv(FT,1,12)+"</div>"+fx("time <b>O(n²)</b>: n elements, each searched in up to n. Post + in works the same with post-order scanned from the right.")],
+["🧮","Recursive functions","6 min","<p>Most tree processing is post-order: compute left, right, then combine.</p>"+cb("int count(struct node *p){\n  int x, y;\n  if(p){ x = count(p->lchild);\n         y = count(p->rchild);\n         return x + y + 1; }\n  return 0;\n}")+tb(["Count","Condition"],[["Leaves","both children NULL"],["Degree 2","both non-NULL"],["Degree 1 or 2","left or right non-NULL"],["Exactly degree 1","(left != NULL) ^ (right != NULL)"],["Sum of data","return x + y + p->data"]])+"<p>If x > y return x + 1 else y + 1 is the <b>height</b> function. It counts levels, so subtract 1 for edge height (demo tree: count 6, height 4).</p>"],
+["📋","Formula cheat-sheet","2 min",tb(["Topic","Formula"],[["Edges","n − 1"],["Shapes","2nCn/(n+1); labeled × n!; max-height trees 2<sup>n−1</sup>"],["Binary nodes","h + 1 … 2<sup>h+1</sup> − 1"],["Binary height","log₂(n+1) − 1 … n − 1"],["Leaves","n₀ = n₂ + 1"],["Strict","2h + 1 … 2<sup>h+1</sup> − 1; (n−1)/2; e = i + 1"],["Strict m-ary","m·h + 1 … (m<sup>h+1</sup> − 1)/(m−1); e = (m−1)i + 1"],["Array","2i, 2i + 1, ⌊i/2⌋"],["Linked","n + 1 NULLs"],["Traversal","2n + 1 calls, O(n), stack h + 2"],["From traversals","in + pre/post, O(n²)"]])]];
+const acs=$("#acs"),seen=new Set(),pad=n=>String(n).padStart(2,"0");
+SECS.forEach((s,i)=>{const d=document.createElement("div");d.className="ac";d.id="a"+i;d.innerHTML="<button class=ah aria-expanded=false><span class=num>"+pad(i+1)+"</span><span>"+s[0]+"</span><span class=tt>"+s[1].toUpperCase()+"</span><span class=mn>"+s[2]+"</span><span class=cr>▾</span></button><div class=ab>"+s[3]+"</div>";
+ d.querySelector("button").onclick=()=>op(i);acs.append(d);const b=document.createElement("button");b.innerHTML="<span class=num>"+pad(i+1)+"</span>"+s[1];b.onclick=()=>{$("#dr").classList.remove("on");show("learn");op(i,1)};$("#dp").append(b)});
+function op(i,f){const d=$("#a"+i),on=f?true:!d.classList.contains("on");d.classList.toggle("on",on);d.querySelector("button").setAttribute("aria-expanded",on);if(on){seen.add(i);$("#pg").textContent=seen.size+" / "+SECS.length;if(f)setTimeout(()=>d.scrollIntoView({behavior:"smooth"}),30)}}
+$("#ag").onclick=()=>$("#dr").classList.add("on");$("#dr").onclick=e=>{if(e.target.id=="dr")$("#dr").classList.remove("on")};
+function show(k){document.querySelectorAll(".sec").forEach(s=>s.classList.toggle("on",s.id=="s-"+k));nav.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.k==k));if(k=="lab")lab();if(k=="calc")calc();scrollTo(0,0)}
+{const o=document.createElement("option");o.value="ipost";o.textContent="Post-order (iterative, + / − stack)";const s=$("#alg");s.insertBefore(o,s.children[6])}
+const _g=gen;gen=function(alg){if(alg!="ipost")return _g(alg);const R=T.root,nodes=T.nodes,out=[],ids=[],st=[],L=[];let p=R;
+ const S=(line,msg,pp)=>L.push({line,msg,p:pp,vis:null,out:out.slice(),stack:st.slice(),qa:null}),v=n=>n?n.v:"NULL";
+ while(p||st.length){S(0,"p = "+v(p)+", stack "+(st.length?"not empty":"empty")+": keep looping.",p&&p.id);
+  if(p){S(1,"p is not NULL.",p.id);ids.push(p.id);st.push("+"+p.v);S(2,"Push +"+p.v+" (positive: first visit).",p.id);const q=p.l;S(3,"p = left child = "+v(q)+".",q&&q.id);p=q}
+  else{S(4,"p is NULL.",null);const id=ids.pop(),sg=st.pop()[0],n=nodes[id];S(5,"Pop "+sg+n.v+" into temp.",id);
+   if(sg=="+"){S(6,"temp is positive: go right, but come back to print.",id);ids.push(id);st.push("-"+n.v);S(7,"Push -"+n.v+" (negative: print next time).",id);p=n.r;S(8,"p = right child = "+v(p)+".",p&&p.id)}
+   else{S(9,"temp is negative: left and right are both done.",id);out.push(id);S(10,"Print "+n.v+".",id);p=null;S(11,"p = NULL.",null)}}}
+ S(0,"p is NULL and the stack is empty: stop.",null);return L};
+const PRE={cre:"10 20 30 40 50 -1 -1 -1 -1 60 -1 -1 -1",lvl:"8 3 9 7 -1 6 4 5 -1 -1 2 -1 -1 -1 -1 -1 -1"},T2="8 3 5 4 9 7 2 -1 -1 -1 -1 -1 -1 -1 -1";
+["rpre","rin","rpost","ipre","iin","ipost"].forEach(k=>PRE[k]=T2);
+const NOTE={cre:"Create the root and enqueue its address. Repeat until the queue is empty: dequeue p, read the left value (−1 = none), create, link and enqueue, then do the same for the right. Input: 10 | 20 30 | 40 50 | −1 −1 | −1 −1 | 60 −1 | −1 −1.",
+rpre:"Pre(200) is called first. If p is not NULL: print the data, call itself on the left child, then on the right child. Calls = 2n + 1 (n nodes plus n + 1 NULLs), stack depth = height + 2. Output 8 3 4 9 5 7 2.",
+rin:"Same calls in the same order as pre-order; only printf moves between the two calls. Output 4 3 9 8 7 5 2.",rpost:"printf moves to the end: left, right, then the node. Output 4 9 3 7 2 5 8.",
+ipre:"While t is not NULL or the stack is not empty: if t is not NULL, print, push, go left; else pop an address and go to its right child. Output 8 3 4 9 5 7 2. Time O(n), stack depends on height.",
+iin:"Only the print moves: print after popping, just before going right. Output 4 3 9 8 7 5 2.",ipost:"Push every address twice: positive when going left, negative after the first pop. Positive pop: push the negative and go right. Negative pop: print and set p = NULL. Output 4 9 3 7 2 5 8.",
+lvl:"Print the root and enqueue it. Repeat: dequeue p; if the left child exists, print and enqueue it; same for the right. Output 8 3 9 7 6 4 5 2."};
+const _d=draw;draw=function(){_d();$("#note").textContent=NOTE[$("#alg").value]};
+$("#alg").onchange=()=>{stop();$("#inp").value=PRE[$("#alg").value];setup()};
+$("#alg").value="rpre";$("#inp").value=PRE.rpre;setup();calc();show("learn");
+</script></body></html>
